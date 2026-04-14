@@ -1,0 +1,22 @@
+#inital code of simple docker file
+FROM python:3.7 
+WORKDIR /app
+COPY . .
+RUN pip install -r requirements.txt
+EXPOSE 80
+CMD ["python","run.py"]
+
+#converting it into a multi-stage docker file
+FROM python:3.7 AS saad
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --prefix=/install -r requirements.txt
+# until now i have installed all my things uing the big image
+
+#now stage 2
+FROM python:3.7-slim
+WORKDIR /app
+COPY --from=saad /install /usr/local
+COPY . .
+EXPOSE 80
+CMD ["python","run.py"]
